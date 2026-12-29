@@ -41,7 +41,7 @@ step "start-new-container" {
     action {
         action_type = "Octopus.DockerRun"
         properties = {
-            Octopus.Action.Docker.Args = "--name afl-dakboard --memory 256m"
+            Octopus.Action.Docker.Args = "--name afl-dakboard --memory 256m --health-cmd \"bash -c 'exec 3<>/dev/tcp/127.0.0.1/80 && echo HEAD / HTTP/1.0 >&3 && echo >&3 && head -1 <&3 | grep -q ^HTTP/'\" --health-interval 60s --health-timeout 10s --health-retries 3 --health-start-period 60s"
             Octopus.Action.Docker.EnvVariable = "{\"VIRTUAL_HOST\":\"#{DomainName}\",\"LETSENCRYPT_HOST\":\"#{DomainName}\",\"Serilog__WriteTo__0__Args__serverUrl\":\"#{Seq.ServerUrl}\",\"Serilog__WriteTo__0__Args__ApiKey\":\"#{Seq.Afl.Dakboard.ApiKey}\",\"SportMonks__ApiToken\":\"#{SportMonks.ApiToken}\",\"NETWORK_ACCESS\":\"internal\"}"
             Octopus.Action.Docker.NetworkName = "homelab"
             Octopus.Action.Docker.NetworkType = "network"
